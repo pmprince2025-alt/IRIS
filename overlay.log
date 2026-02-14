@@ -1,0 +1,56 @@
+[IPC Client] Starting connection loop...
+[IPC] Attempting to connect to 127.0.0.1:19350...
+[IPC] Connected to Iris Main App
+[Overlay] IPC connected, requesting current state...
+[IPC] Sent: {'type': 'request_state'}
+[IPC Client] Starting listen loop...
+[IPC Client] Received data: {"type": "mic_status", "enabled": false}
+...
+[IPC Client] Parsed message: {'type': 'mic_status', 'enabled': False}
+[Overlay] Processing Message: {'type': 'mic_status', 'enabled': False}
+[ControlButton] mic state change: False -> False
+[IPC Client] Received data: {"type": "camera_status", "enabled": false}
+...
+[IPC Client] Parsed message: {'type': 'camera_status', 'enabled': False}
+[IPC Client] Received data: {"type": "visibility", "visible": false}
+...
+[IPC Client] Parsed message: {'type': 'visibility', 'visible': False}
+[IPC Client] Received data: {"type": "state_update", "state": "idle"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'idle'}
+[Overlay] Processing Message: {'type': 'camera_status', 'enabled': False}
+[ControlButton] camera state change: False -> False
+[Overlay] Processing Message: {'type': 'visibility', 'visible': False}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'idle'}
+[IPC Client] Received data: {"type": "state_update", "state": "processing"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'processing'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'processing'}
+[IPC Client] Received data: {"type": "state_update", "state": "speaking"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'speaking'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'speaking'}
+[IPC Client] Received data: {"type": "state_update", "state": "idle"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'idle'}
+[IPC Client] Received data: {"type": "state_update", "state": "idle"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'idle'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'idle'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'idle'}
+[IPC Client] Received data: {"type": "state_update", "state": "processing"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'processing'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'processing'}
+[IPC Client] Received data: {"type": "state_update", "state": "speaking"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'speaking'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'speaking'}
+[IPC Client] Received data: {"type": "state_update", "state": "idle"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'idle'}
+[IPC Client] Received data: {"type": "state_update", "state": "idle"}
+...
+[IPC Client] Parsed message: {'type': 'state_update', 'state': 'idle'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'idle'}
+[Overlay] Processing Message: {'type': 'state_update', 'state': 'idle'}

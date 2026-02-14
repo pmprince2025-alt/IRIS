@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIS PRO - Metallic Anatomical Eye</title>
+    <style>
+        /* Base Setup */
+        :root {
+            --idle: #32ff00;
+            --listening: #2bff00;
+            --thinking: #00ffcc;
+            --speaking: #00ff66;
+            --bg-color: #000000;
+            --limbal: rgba(0, 60, 15, 0.9);
+            --metal-shine: #ffffff;
+            --metal-dark: #222;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            perspective: 1200px;
+            /* GPU acceleration hints */
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        /* Eye Component */
+        .eye-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 400px;
+            /* GPU acceleration */
+            transform: translateZ(0);
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        /* Metallic Frame Wrapper */
+        .eye-frame {
+            position: relative;
+            padding: 6px;
+            /* Width of the metallic rim */
+            background: conic-gradient(from 135deg,
+                    #444 0%,
+                    #888 15%,
+                    #eee 25%,
+                    #444 35%,
+                    #222 50%,
+                    #888 65%,
+                    #eee 75%,
+                    #444 85%,
+                    #444 100%);
+            border-radius: 86% 14% 86% 14%;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.8),
+                inset 0 2px 2px rgba(255, 255, 255, 0.5),
+                inset 0 -2px 2px rgba(0, 0, 0, 0.5),
+                0 0 30px var(--mode-glow, rgba(0, 255, 100, 0.1));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: rotate(-2deg);
+            transition: box-shadow 0.5s ease;
+            /* GPU acceleration hints */
+            will-change: transform;
+            backface-visibility: hidden;
+            transform: translateZ(0) rotate(-2deg);
+        }
+
+        /* Inner Shadow for Metallic Depth */
+        .eye-frame::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: transparent;
+            border-radius: inherit;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Anatomical Almond Shape */
+        .eye-outer {
+            width: 320px;
+            height: 152px;
+            background: #000;
+            border-radius: 85% 15% 85% 15%;
+            position: relative;
+            box-shadow:
+                inset 0 15px 40px rgba(0, 0, 0, 0.95),
+                inset 0 -10px 30px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+
+        /* Tear Duct / Caruncle Area */
+        .eye-outer::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at center, #2a0f0f 0%, #000 70%);
+            border-radius: 50%;
+            z-index: 20;
+            opacity: 0.6;
+            filter: blur(4px);
+        }
+
+        /* Glassy Cornea + Eyelid Shadow */
+        .eye-outer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: inset 0 25px 50px rgba(0, 0, 0, 1);
+        }
+
+        /* Background Ring */
+        .eye-ring {
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.015);
+            /* DISABLED: animation: slowSpin 25s linear infinite; */
+            z-index: 1;
+        }
+
+        /* IRIS - Hyper realistic with fibers */
+        .iris {
+            position: relative;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: radial-gradient(circle,
+                    rgba(0, 0, 0, 1) 0%,
+                    rgba(20, 180, 60, 0.9) 42%,
+                    rgba(50, 255, 0, 0.8) 72%,
+                    var(--limbal) 100%);
+            box-shadow:
+                inset 0 0 30px rgba(0, 0, 0, 1),
+                0 0 35px rgba(50, 255, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            /* GPU acceleration */
+            will-change: transform;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+
+        /* Iris Texture Fibers */
+        .iris::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-conic-gradient(from 0deg,
+                    transparent 0deg,
+                    rgba(50, 255, 0, 0.25) 0.5deg,
+                    transparent 1deg);
+            filter: blur(0.5px);
+            opacity: 0.8;
+            /* DISABLED: animation: slowSpin 120s linear infinite; */
+        }
+
+        .pupil {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #000;
+            box-shadow: 0 0 25px rgba(50, 255, 0, 0.8);
+            z-index: 5;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Specular Highlights (Shine) */
+        .specular {
+            position: absolute;
+            top: 22%;
+            left: 28%;
+            width: 26px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            filter: blur(4px);
+            transform: rotate(-45deg);
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .specular-small {
+            position: absolute;
+            bottom: 35%;
+            right: 38%;
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            filter: blur(2px);
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        /* Modes Styling */
+
+        /* IDLE MODE */
+        .eye-idle .pupil {
+            transform: scale(0.95);
+            box-shadow: 0 0 20px var(--idle);
+        }
+
+        .eye-idle .iris {
+            /* REDUCED: animation: organicDrift 12s ease-in-out infinite; */
+            animation: none;
+        }
+
+        /* LISTENING MODE */
+        .eye-listening .pupil {
+            transform: scale(1.15);
+            box-shadow: 0 0 50px var(--listening);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .eye-listening .iris {
+            background: radial-gradient(circle,
+                    #000 0%, #28ff00cc 40%, #156b0044 80%, #000 100%);
+            filter: brightness(1.2) contrast(1.1);
+        }
+
+        /* THINKING MODE */
+        .eye-thinking .pupil {
+            transform: scale(0.82);
+            box-shadow: 0 0 35px var(--thinking);
+        }
+
+        .eye-thinking .iris {
+            --limbal: rgba(0, 40, 50, 0.8);
+            background: radial-gradient(circle,
+                    #000 0%, #00ffcc99 50%, var(--limbal) 100%);
+            filter: saturate(1.8) contrast(1.2);
+        }
+
+        .eye-thinking .eye-ring {
+            border: 1px dashed rgba(0, 255, 204, 0.15);
+            /* DISABLED: animation: segmentSpin 4s linear infinite; */
+            animation: none;
+        }
+
+        /* SPEAKING MODE */
+        .eye-speaking .pupil {
+            animation: heartbeat 1.2s ease-in-out infinite;
+            box-shadow: 0 0 55px var(--speaking);
+        }
+
+        .eye-speaking .iris {
+            animation: speakingGlow 1.2s ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes organicDrift {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            20% {
+                transform: translate(5px, -3px);
+            }
+
+            40% {
+                transform: translate(-3px, 6px);
+            }
+
+            60% {
+                transform: translate(-6px, -2px);
+            }
+
+            80% {
+                transform: translate(4px, 3px);
+            }
+        }
+
+        @keyframes slowSpin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes segmentSpin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1.1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+                filter: brightness(1.6);
+            }
+        }
+
+        @keyframes heartbeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            20% {
+                transform: scale(1.25);
+            }
+
+            35% {
+                transform: scale(1.1);
+            }
+
+            50% {
+                transform: scale(1.35);
+            }
+        }
+
+        @keyframes speakingGlow {
+
+            0%,
+            100% {
+                filter: brightness(1) saturate(1);
+            }
+
+            50% {
+                filter: brightness(1.4) saturate(2.5);
+            }
+        }
+
+        .status-text {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.2);
+            font-family: 'Consolas', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Mic Button Styling */
+        .mic-button-container {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .mic-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(50, 255, 0, 0.5);
+            background: rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .mic-button:hover {
+            border-color: rgba(50, 255, 0, 0.8);
+            box-shadow: 0 0 20px rgba(50, 255, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .mic-button.active {
+            border-color: var(--listening);
+            box-shadow: 0 0 30px var(--listening), inset 0 0 20px rgba(43, 255, 0, 0.2);
+            animation: micPulse 1.5s ease-in-out infinite;
+        }
+
+        .mic-button svg {
+            width: 28px;
+            height: 28px;
+            fill: rgba(50, 255, 0, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .mic-button:hover svg {
+            fill: rgba(50, 255, 0, 1);
+        }
+
+        .mic-button.active svg {
+            fill: var(--listening);
+        }
+
+        @keyframes micPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px var(--listening), inset 0 0 20px rgba(43, 255, 0, 0.2);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 50px var(--listening), inset 0 0 30px rgba(43, 255, 0, 0.3);
+            }
+        }
+
+        .mic-label {
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: 'Consolas', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+    </style>
+</head>
+
+<body class="eye-idle">
+
+    <div class="eye-container">
+        <!-- New Metallic Frame Wrapper -->
+        <div class="eye-frame" id="main-frame">
+            <div class="eye-outer">
+                <div class="specular"></div>
+                <div class="specular-small"></div>
+                <div class="eye-ring"></div>
+                <div class="iris">
+                    <div class="pupil"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mic Button -->
+    <div class="mic-button-container">
+        <button class="mic-button" id="micBtn" onclick="toggleMic()" title="Click to talk">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+        </button>
+    </div>
+    <div class="mic-label" id="micLabel">Tap to Speak</div>
+
+    <div class="status-text">IRIS_CORE_SYSTEM // [ MODE: <span id="mode-val" style="color: var(--idle)">IDLE</span> ]
+    </div>
+
+    <script src="https://rawcdn.githack.com/qt/qtwebchannel/master/src/webchannel/qwebchannel.js"></script>
+    <script>
+        const bodyElement = document.body;
+        const mainFrame = document.getElementById("main-frame");
+        const modeDisplay = document.getElementById("mode-val");
+        let eyeBrightness = 1.0;
+        
+        // Initialize QWebChannel
+        let pyBridge = null;
+        if (typeof QWebChannel !== 'undefined') {
+            new QWebChannel(qt.webChannelTransport, function(channel) {
+                pyBridge = channel.objects.pyBridge;
+                console.log('QWebChannel bridge ready:', pyBridge);
+            });
+        } else {
+            console.log('QWebChannel not available, using fallback');
+        }
+        
+        // Eye brightness control
+        window.setEyeBrightness = function(level) {
+            eyeBrightness = Math.max(0.2, Math.min(3.0, level));
+            const eyeOuter = document.querySelector('.eye-outer');
+            const iris = document.querySelector('.iris');
+            const pupil = document.querySelector('.pupil');
+            const specular = document.querySelector('.specular');
+            const specularSmall = document.querySelector('.specular-small');
+            
+            // Apply brightness filter to eye elements
+            const brightnessFilter = `brightness(${eyeBrightness})`;
+            eyeOuter.style.filter = brightnessFilter;
+            iris.style.filter = brightnessFilter + ' contrast(1.1)';
+            pupil.style.filter = brightnessFilter;
+            
+            // Increase specular highlight intensity with brightness
+            const specOpacity = Math.min(0.9, 0.35 * eyeBrightness);
+            specular.style.background = `rgba(255, 255, 255, ${specOpacity})`;
+            specularSmall.style.background = `rgba(255, 255, 255, ${specOpacity * 0.6})`;
+            
+            return `Eye brightness set to ${Math.round(eyeBrightness * 100)}%`;
+        }
+        
+        window.adjustEyeBrightness = function(delta) {
+            return setEyeBrightness(eyeBrightness + delta);
+        }
+        
+        // This function is called by Python
+        window.setEyeMode = function(mode) {
+            modeDisplay.textContent = mode.toUpperCase();
+            bodyElement.className = "eye-" + mode;
+
+            const root = document.documentElement;
+            let accent = getComputedStyle(root).getPropertyValue('--' + mode);
+
+            // Apply reactive metallic glow
+            mainFrame.style.setProperty('--mode-glow', accent + '33'); // Glow with transparency
+            modeDisplay.style.color = accent;
+
+            // Set for button styling - unused now but kept for variable consistency
+            bodyElement.style.setProperty('--mode-color', accent);
+
+            // Pupil flash
+            const pupil = document.querySelector('.pupil');
+            pupil.style.filter = 'brightness(3)';
+            setTimeout(() => { pupil.style.filter = ''; }, 100);
+            
+            // Update mic button state based on mode
+            updateMicButtonState(mode);
+        }
+        
+        // Mic button functionality
+        let isMicActive = false;
+        
+        function toggleMic() {
+            isMicActive = !isMicActive;
+            const micBtn = document.getElementById('micBtn');
+            const micLabel = document.getElementById('micLabel');
+            
+            if (isMicActive) {
+                micBtn.classList.add('active');
+                micLabel.textContent = 'Listening...';
+                setEyeMode('listening');
+                
+                // Send command to Python via QWebChannel
+                if (pyBridge && pyBridge.toggleMic) {
+                    pyBridge.toggleMic(true);
+                    console.log('[Mic] Sent toggleMic(true) to Python');
+                } else {
+                    // Fallback: set pending action for polling
+                    window.pendingAction = { action: 'toggleMic', state: true };
+                    console.log('[Mic] Set pending action: toggleMic(true)');
+                }
+            } else {
+                micBtn.classList.remove('active');
+                micLabel.textContent = 'Tap to Speak';
+                setEyeMode('idle');
+                
+                // Send command to Python via QWebChannel
+                if (pyBridge && pyBridge.toggleMic) {
+                    pyBridge.toggleMic(false);
+                    console.log('[Mic] Sent toggleMic(false) to Python');
+                } else {
+                    // Fallback: set pending action for polling
+                    window.pendingAction = { action: 'toggleMic', state: false };
+                    console.log('[Mic] Set pending action: toggleMic(false)');
+                }
+            }
+        }
+        
+        function updateMicButtonState(mode) {
+            const micBtn = document.getElementById('micBtn');
+            const micLabel = document.getElementById('micLabel');
+            
+            if (mode === 'listening' || mode === 'active' || mode === true) {
+                micBtn.classList.add('active');
+                micLabel.textContent = 'Listening...';
+                isMicActive = true;
+                console.log('[Mic] State updated to: listening');
+            } else if (mode === 'idle' || mode === 'inactive' || mode === false) {
+                micBtn.classList.remove('active');
+                micLabel.textContent = 'Tap to Speak';
+                isMicActive = false;
+                console.log('[Mic] State updated to: idle');
+            }
+        }
+        
+        // Expose functions globally
+        window.toggleMic = toggleMic;
+        window.updateMicUI = updateMicButtonState;
+        window.updateMicButtonState = updateMicButtonState;
+        
+        // Expose to window explicitly for PyQt
+        
+        // Throttled mouse tracking for performance
+        let mouseTimeout = null;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+        
+        document.addEventListener('mousemove', (e) => {
+            // Throttle to 30fps max (33ms between updates)
+            if (mouseTimeout) return;
+            
+            mouseTimeout = setTimeout(() => {
+                mouseTimeout = null;
+            }, 33);
+            
+            const iris = document.querySelector('.iris');
+            const frame = document.querySelector('.eye-frame');
+
+            const rect = frame.getBoundingClientRect();
+            const eyeCenterX = rect.left + rect.width / 2;
+            const eyeCenterY = rect.top + rect.height / 2;
+
+            const deltaX = (e.clientX - eyeCenterX) / window.innerWidth;
+            const deltaY = (e.clientY - eyeCenterY) / window.innerHeight;
+
+            // Use requestAnimationFrame for smooth updates
+            requestAnimationFrame(() => {
+                iris.style.transform = `translate(${deltaX * 35}px, ${deltaY * 25}px)`;
+
+                // Parallax specular
+                const specular = document.querySelector('.specular');
+                specular.style.transform = `translate(${deltaX * -12}px, ${deltaY * -8}px) rotate(-45deg)`;
+
+                // Subtle frame tilt
+                frame.style.transform = `rotate(-2deg) rotateX(${deltaY * 5}deg) rotateY(${deltaX * 5}deg)`;
+            });
+        });
+
+        setEyeMode("idle");
+    </script>
+</body>
+
+</html>
